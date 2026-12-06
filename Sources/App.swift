@@ -244,6 +244,76 @@ struct ColorPickerRow: View {
     }
 }
 
+/// Custom minutes field. AppKit instead of SwiftUI's TextField because it needs three things SwiftUI
+/// cannot do: reject an edit before it shows, block IME composition (Hangul etc.), and skip initial focus.
+struct MinutesField: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let invalid: Bool
+    let onSubmit: () -> Void
+
+    func makeNSView(context: Context) -> DigitsTextField {
+        let field = DigitsTextField()
+        field.placeholderString = placeholder
+        field.bezelStyle = .roundedBezel
+        field.toolTip = "Whole minutes, 1 to 1440"
+        field.delegate = context.coordinator
+        field.target = context.coordinator
+        field.action = #selector(Coordinator.submit)  // Return
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: DigitsTextField, context: Context) {
+        context.coordinator.parent = self
+        if field.stringValue != text { field.stringValue = text }
+        field.textColor = invalid ? .systemRed : .labelColor
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, NSTextFieldDelegate {
+        var parent: MinutesField
+        init(_ parent: MinutesField) { self.parent = parent }
+
+        func controlTextDidChange(_ note: Notification) {
+            guard let field = note.object as? NSTextField else { return }
+            let kept = acceptMinutesEdit(old: parent.text, new: field.stringValue)
+            if kept != field.stringValue {
+                field.stringValue = kept
+                NSSound.beep()
+            }
+            parent.text = kept
+        }
+
+        @objc func submit() { parent.onSubmit() }
+    }
+}
+
+final class DigitsTextField: NSTextField {
+    private var keyObserver: NSObjectProtocol?
+
+    override func becomeFirstResponder() -> Bool {
+        let ok = super.becomeFirstResponder()
+        // Latin input sources only while editing, as password fields do: no Hangul or other IME composition.
+        if ok { currentEditor()?.inputContext?.allowedInputSourceLocales = [NSAllRomanInputSourcesLocaleIdentifier] }
+        return ok
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let keyObserver { NotificationCenter.default.removeObserver(keyObserver) }
+        keyObserver = nil
+        guard let window else { return }
+        // The menu bar window focuses its first text field whenever it opens; start with nothing focused.
+        keyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main
+        ) { [weak window] _ in
+            DispatchQueue.main.async { window?.makeFirstResponder(nil) }
+        }
+    }
+}
+
 struct ControlsView: View {
     @ObservedObject var timer: TimerController
     @AppStorage("dialColor") private var dialColor: DialColor = .accent
@@ -304,17 +374,10 @@ struct ControlsView: View {
                 .buttonBorderShape(.capsule)
 
                 HStack(spacing: 6) {
-                    TextField("Custom (1-1440)", text: $customMinutes)
-                        .textFieldStyle(.roundedBorder)
-                        // Digits only, so decimals (seconds), signs and letters never get in.
-                        .onChange(of: customMinutes) { _, new in
-                            let digits = String(new.filter { ("0"..."9").contains($0) }.prefix(4))
-                            if digits != new { customMinutes = digits }
-                        }
-                        // Red for digits out of range (0, over 1440); no extra row, so the window never resizes.
-                        .foregroundStyle(customMinutes.isEmpty || parsedCustom != nil ? Color.primary : Color.red)
-                        .help("Whole minutes, 1 to 1440")
-                        .onSubmit(startCustom)
+                    // Red for digits out of range (0, over 1440); no extra row, so the window never resizes.
+                    MinutesField(text: $customMinutes, placeholder: "Custom (1-1440)",
+                                 invalid: !customMinutes.isEmpty && parsedCustom == nil,
+                                 onSubmit: startCustom)
                     Button("Start", action: startCustom)
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)

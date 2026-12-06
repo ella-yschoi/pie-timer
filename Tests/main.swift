@@ -71,4 +71,13 @@ for bad in ["", " ", "0", "1441", "-5", "+5", "1.5", "0.5", ".5", "25.", "1,5", 
     assert(parseCustomMinutes(bad) == nil, "custom \"\(bad)\" must be rejected")
 }
 
+// Custom field edits: accept digits only, reject the whole edit otherwise
+assert(acceptMinutesEdit(old: "2", new: "25") == "25")
+assert(acceptMinutesEdit(old: "25", new: "2") == "2", "deleting is fine")
+assert(acceptMinutesEdit(old: "", new: "") == "")
+assert(acceptMinutesEdit(old: "1440", new: "14400") == "1440", "max 4 digits")
+for bad in ["2a", "2.", "1.5", "-", "+5", " ", "\u{D55C}", "\u{3131}", "\u{FF12}", "5\u{BD84}", "1e2"] {
+    assert(acceptMinutesEdit(old: "2", new: bad) == "2", "edit \"\(bad)\" must be rejected")
+}
+
 print("All tests passed")

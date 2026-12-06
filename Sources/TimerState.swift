@@ -82,6 +82,12 @@ func parseCustomMinutes(_ text: String) -> Int? {
     return m
 }
 
+/// Custom field edit filter: keeps `new` only if it is at most 4 ASCII digits, otherwise keeps `old`.
+/// Rejecting the whole edit (not stripping characters) means pasting "1.5" never turns into "15".
+func acceptMinutesEdit(old: String, new: String) -> String {
+    new.count <= 4 && new.allSatisfy({ ("0"..."9").contains($0) }) ? new : old
+}
+
 /// Menu bar text: whole minutes rounded up, seconds in the last minute.
 func shortLabel(_ remaining: TimeInterval) -> String {
     let s = Int(remaining.rounded(.up))
