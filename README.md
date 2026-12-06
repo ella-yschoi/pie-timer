@@ -71,6 +71,16 @@ Click the pie in the menu bar to open the timer.
 
 A faded pie means the timer is paused. Timers longer than 60 minutes show a full pie until less than an hour is left.
 
+### When time is up
+
+PieTimer plays a sound three times and shows a notification, which stays in Notification Center if you were away.
+
+<p align="center">
+  <img src="docs/notification.png" width="368" alt="Notification: Time's up. Timer for 1 minute finished.">
+</p>
+
+The first time you start a timer, macOS asks whether PieTimer may send notifications. If you chose **Don't Allow**, turn them on in System Settings > Notifications > PieTimer.
+
 ### Start from Terminal or Shortcuts
 
 ```sh
