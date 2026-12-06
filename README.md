@@ -92,4 +92,8 @@ build.sh                   test + build + optional install
 - Run tests only: `swiftc Sources/TimerState.swift Tests/main.swift -o build/tests && build/tests`
 - Regenerate the app icon: `swift tools/make-icon.swift`
 
-The app is signed ad hoc for local use. To share it with other Macs it needs a Developer ID signature and notarization.
+The app is signed ad hoc and not notarized. Building it yourself with `build.sh` runs without warnings; a prebuilt copy downloaded from elsewhere would need to be allowed once in System Settings > Privacy & Security.
+
+## License
+
+[MIT](LICENSE) (c) 2026 ella-yschoi
