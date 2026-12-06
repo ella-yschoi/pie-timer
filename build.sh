@@ -12,6 +12,8 @@ APP=build/PieTimer.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp Info.plist "$APP/Contents/"
+mkdir -p "$APP/Contents/Resources"
+cp AppIcon.icns "$APP/Contents/Resources/"  # regenerate with: swift tools/make-icon.swift
 swiftc -O -parse-as-library Sources/*.swift -o "$APP/Contents/MacOS/PieTimer"
 codesign --force --sign - "$APP"
 echo "Built $APP"
