@@ -26,8 +26,12 @@ long.start(seconds: 90 * 60, now: t0)
 assert(long.dialFraction(at: t0) == 1, "over 60 min caps at full dial")
 
 var bad = TimerState()
-bad.start(seconds: 0, now: t0)
-assert(bad.isIdle, "zero-length start is ignored")
+for secs in [0, -5, .nan, .infinity, TimerState.maxSeconds + 1] {
+    bad.start(seconds: secs, now: t0)
+    assert(bad.isIdle, "invalid start \(secs) is ignored")
+}
+bad.start(seconds: TimerState.maxSeconds, now: t0)
+assert(bad.isRunning, "24 hours is allowed")
 
 assert(shortLabel(12 * 60) == "12m")
 assert(shortLabel(11 * 60 + 1) == "12m")

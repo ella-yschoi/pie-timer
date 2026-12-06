@@ -3,6 +3,7 @@ import Foundation
 /// Pure timer logic. Remaining time is derived from `endDate`, so sleep/wake never drifts.
 struct TimerState {
     static let dialSeconds: TimeInterval = 60 * 60  // the face is a 60-minute dial
+    static let maxSeconds: TimeInterval = 24 * 60 * 60  // also keeps Int(remaining) from trapping
 
     private(set) var endDate: Date?                 // non-nil while running
     private(set) var pausedRemaining: TimeInterval? // non-nil while paused
@@ -29,7 +30,7 @@ struct TimerState {
     }
 
     mutating func start(seconds: TimeInterval, now: Date) {
-        guard seconds > 0 else { return }
+        guard seconds > 0, seconds <= Self.maxSeconds else { return }  // also rejects NaN
         endDate = now + seconds
         pausedRemaining = nil
         finished = false

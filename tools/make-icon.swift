@@ -1,4 +1,4 @@
-// Regenerates AppIcon.icns ("Sweep" logo). Usage: swift tools/make-icon.swift  (from the repo root)
+// Regenerates AppIcon.icns ("Sweep" logo). Usage: swift tools/make-icon.swift
 import AppKit
 
 let accent = NSColor(srgbRed: 0, green: 0.478, blue: 1, alpha: 1)
@@ -41,6 +41,9 @@ func render(_ px: Int) -> Data {
     return rep.representation(using: .png, properties: [:])!
 }
 
+// Work from the repo root wherever this is run from, so outputs never land elsewhere.
+FileManager.default.changeCurrentDirectoryPath(
+    URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().path)
 let iconset = URL(fileURLWithPath: "build/AppIcon.iconset")
 try? FileManager.default.removeItem(at: iconset)
 try! FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)

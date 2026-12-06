@@ -6,7 +6,6 @@ import SwiftUI
 final class TimerController: ObservableObject {
     @Published private(set) var state = TimerState()
     @Published private(set) var now = Date()
-    private var ticker: Timer?
 
     init() {
         // .common mode keeps ticking while the popover/menu is open.
@@ -14,11 +13,11 @@ final class TimerController: ObservableObject {
             MainActor.assumeIsolated { self?.tick() }
         }
         RunLoop.main.add(t, forMode: .common)
-        ticker = t
 
         // `open -a PieTimer --args -startMinutes 25` starts a timer from Terminal or Shortcuts.
-        let m = UserDefaults.standard.double(forKey: "startMinutes")
-        if m > 0 { start(minutes: m) }
+        // Read launch arguments only, so a value saved with `defaults write` cannot start one on every launch.
+        let args = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        if let m = Double("\(args["startMinutes"] ?? "")") { start(minutes: m) }
     }
 
     private func tick() {
@@ -135,7 +134,7 @@ struct PieSlice: Shape {
     }
 }
 
-/// Big dial; drag on it to set 1–60 minutes like turning a timer knob.
+/// Big dial; drag on it to set 1 to 60 minutes like turning a timer knob.
 struct Dial: View {
     let fraction: Double
     let color: Color
@@ -308,7 +307,7 @@ struct ControlsView: View {
 
     private var parsedCustom: Double? {
         guard let m = Double(customMinutes.trimmingCharacters(in: .whitespaces)),
-              m > 0, m <= 24 * 60 else { return nil }
+              m > 0, m * 60 <= TimerState.maxSeconds else { return nil }
         return m
     }
 
