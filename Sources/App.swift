@@ -1,13 +1,29 @@
 import AppKit
 import ServiceManagement
 import SwiftUI
+import UserNotifications
+
+/// Shows the banner even while PieTimer is the active app (popover open);
+/// macOS hides banners from the frontmost app by default.
+final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .list])
+    }
+}
 
 @MainActor
 final class TimerController: ObservableObject {
     @Published private(set) var state = TimerState()
     @Published private(set) var now = Date()
 
+    private static let doneNotificationID = "timer-done"
+    private let notificationDelegate = NotificationDelegate()  // the center holds its delegate weakly
+    private var lengthText = ""
+
     init() {
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+
         // .common mode keeps ticking while the popover/menu is open.
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -38,10 +54,38 @@ final class TimerController: ObservableObject {
     var fraction: Double { state.dialFraction(at: now) }
     var isFinalMinute: Bool { state.isFinalMinute(at: now) }
 
-    func start(minutes: Double) { now = Date(); state.start(seconds: minutes * 60, now: now) }
-    func pause() { now = Date(); state.pause(now: now) }
-    func resume() { now = Date(); state.resume(now: now) }
-    func reset() { now = Date(); state.reset() }
+    func start(minutes: Double) {
+        now = Date()
+        state.start(seconds: minutes * 60, now: now)
+        guard state.isRunning else { return }
+        lengthText = Self.lengthFormatter.string(from: minutes * 60) ?? ""
+        // Asks once; later calls return the saved answer without a prompt.
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
+        scheduleDoneNotification()
+    }
+    func pause() { now = Date(); state.pause(now: now); scheduleDoneNotification() }
+    func resume() { now = Date(); state.resume(now: now); scheduleDoneNotification() }
+    func reset() { now = Date(); state.reset(); scheduleDoneNotification() }
+
+    /// Replaces any pending "time's up" notification with one for the current run, or none if not running.
+    /// macOS delivers it at the end time even if this process is throttled; the alarm sound stays on the tick.
+    private func scheduleDoneNotification() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.doneNotificationID])
+        guard state.isRunning else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Time's up"
+        content.body = lengthText.isEmpty ? "Your timer finished." : "Timer for \(lengthText) finished."
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, remaining), repeats: false)
+        center.add(UNNotificationRequest(identifier: Self.doneNotificationID, content: content, trigger: trigger))
+    }
+
+    private static let lengthFormatter: DateComponentsFormatter = {
+        let f = DateComponentsFormatter()
+        f.allowedUnits = [.hour, .minute, .second]
+        f.unitsStyle = .full  // "25 minutes", "1 hour, 30 minutes"
+        return f
+    }()
 
     var menuBarText: String {
         if state.finished { return "Done" }

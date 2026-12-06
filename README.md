@@ -22,7 +22,7 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 - **Pause, resume, reset.**
 - **Final-minute cue.** The last 60 seconds switch to a warning color.
 - **Color choice.** System accent, red, orange, green, blue or purple. Remembered between launches.
-- **Alarm.** Plays a sound three times when time is up.
+- **Alarm and notification.** Plays a sound three times and shows a "Time's up" notification when time is up. macOS asks for notification permission the first time you start a timer.
 - **Accurate after sleep.** Remaining time is computed from the end time, so closing the lid does not make it drift.
 - **Launch at login**, no Dock icon.
 
