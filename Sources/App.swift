@@ -118,8 +118,7 @@ enum DialColor: String, CaseIterable, Identifiable {
 }
 
 /// Menu bar icon: colored sector from 12 o'clock, counter-clockwise, on a 60-minute dial.
-/// `warning` also colors the ring: in the last minute the sector is too thin to see.
-func pieImage(fraction: Double, diameter: CGFloat, color: NSColor, paused: Bool, warning: Bool) -> NSImage {
+func pieImage(fraction: Double, diameter: CGFloat, color: NSColor, paused: Bool) -> NSImage {
     let image = NSImage(size: NSSize(width: diameter, height: diameter), flipped: false) { rect in
         let inset = rect.insetBy(dx: 1, dy: 1)
         let center = NSPoint(x: rect.midX, y: rect.midY)
@@ -148,8 +147,8 @@ func pieImage(fraction: Double, diameter: CGFloat, color: NSColor, paused: Bool,
         }
 
         let ring = NSBezierPath(ovalIn: inset)
-        ring.lineWidth = warning ? 2 : 1.2
-        (warning ? color : NSColor.labelColor.withAlphaComponent(0.75)).setStroke()
+        ring.lineWidth = 1.2
+        NSColor.labelColor.withAlphaComponent(0.75).setStroke()
         ring.stroke()
         return true
     }
@@ -387,8 +386,8 @@ struct PieTimerApp: App {
         } label: {
             // Image + Text: macOS shows both side by side in the status item.
             Image(nsImage: pieImage(fraction: timer.fraction, diameter: 16,
-                                    color: dialColor.tint(warning: timer.isFinalMinute),
-                                    paused: timer.state.isPaused, warning: timer.isFinalMinute))
+                                    color: dialColor.nsColor,
+                                    paused: timer.state.isPaused))
             Text(timer.menuBarText)
         }
         .menuBarExtraStyle(.window)

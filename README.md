@@ -20,7 +20,7 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 - **Presets and custom time.** 5, 10, 15, 20, 25, 30, 45, 60 minutes, or type any number of minutes (up to 24 hours).
 - **Drag to set.** Drag on the big dial to pick 1 to 60 minutes, like turning a timer knob.
 - **Pause, resume, reset.**
-- **Final-minute cue.** The last 60 seconds switch to a warning color.
+- **Final-minute cue.** In the last 60 seconds the dial and countdown in the window switch to a warning color.
 - **Color choice.** System accent, red, orange, green, blue or purple. Remembered between launches.
 - **Alarm and notification.** Plays a sound three times and shows a "Time's up" notification when time is up. macOS asks for notification permission the first time you start a timer.
 - **Accurate after sleep.** Remaining time is computed from the end time, so closing the lid does not make it drift.
@@ -66,7 +66,7 @@ Click the pie in the menu bar to open the timer.
 |---|---|
 | <img src="docs/menubar-idle.png" height="24" alt=""> | Idle. The hand rests at 12, where the pie will start. |
 | <img src="docs/menubar-running.png" height="24" alt=""> | Running. 25 minutes left. |
-| <img src="docs/menubar-final-minute.png" height="24" alt=""> | Final minute. The ring turns to the warning color and seconds count down. |
+| <img src="docs/menubar-final-minute.png" height="24" alt=""> | Final minute. Seconds count down. |
 | <img src="docs/menubar-done.png" height="24" alt=""> | Time is up. Click **Reset** or start a new timer. |
 
 A faded pie means the timer is paused. Timers longer than 60 minutes show a full pie until less than an hour is left.
