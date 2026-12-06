@@ -375,7 +375,7 @@ struct ControlsView: View {
 
                 HStack(spacing: 6) {
                     // Red for digits out of range (0, over 1440); no extra row, so the window never resizes.
-                    MinutesField(text: $customMinutes, placeholder: "Custom (1-1440)",
+                    MinutesField(text: $customMinutes, placeholder: "Custom",
                                  invalid: !customMinutes.isEmpty && parsedCustom == nil,
                                  onSubmit: startCustom)
                     Button("Start", action: startCustom)
