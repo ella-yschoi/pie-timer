@@ -34,8 +34,8 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 ## Install
 
 ```sh
-git clone <this repo> pietimer
-cd pietimer
+git clone <this repo> pie-timer
+cd pie-timer
 ./build.sh install
 ```
 
