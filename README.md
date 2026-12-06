@@ -17,7 +17,7 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 ## Features
 
 - **Pie + minutes in the menu bar.** The pie shows remaining time on a 60-minute dial, next to `25m` (seconds in the last minute).
-- **Presets and custom time.** 5, 10, 15, 20, 25, 30, 45, 60 minutes, or type any number of minutes (up to 24 hours).
+- **Presets and custom time.** 5, 10, 15, 20, 25, 30, 45, 60 minutes, or type whole minutes from 1 to 1440 (24 hours).
 - **Drag to set.** Drag on the big dial to pick 1 to 60 minutes, like turning a timer knob.
 - **Pause, resume, reset.**
 - **Final-minute cue.** In the last 60 seconds the dial and countdown in the window switch to a warning color.
@@ -52,7 +52,7 @@ Click the pie in the menu bar to open the timer.
 
 | To do this | Do this |
 |---|---|
-| Start a timer | Click a preset (`5` to `60`), or type minutes in **Custom** and press Return or **Start** |
+| Start a timer | Click a preset (`5` to `60`), or type whole minutes (1 to 1440) in **Custom** and press Return or **Start** |
 | Set time by hand | Drag on the dial. Counter-clockwise from 12 o'clock: 9 o'clock = 15 min, 6 o'clock = 30 min |
 | Pause / resume | **Pause**, then **Resume** |
 | Stop | **Reset** |

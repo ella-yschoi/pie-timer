@@ -304,8 +304,16 @@ struct ControlsView: View {
                 .buttonBorderShape(.capsule)
 
                 HStack(spacing: 6) {
-                    TextField("Custom", text: $customMinutes)
+                    TextField("Custom (1-1440)", text: $customMinutes)
                         .textFieldStyle(.roundedBorder)
+                        // Digits only, so decimals (seconds), signs and letters never get in.
+                        .onChange(of: customMinutes) { _, new in
+                            let digits = String(new.filter { ("0"..."9").contains($0) }.prefix(4))
+                            if digits != new { customMinutes = digits }
+                        }
+                        // Red for digits out of range (0, over 1440); no extra row, so the window never resizes.
+                        .foregroundStyle(customMinutes.isEmpty || parsedCustom != nil ? Color.primary : Color.red)
+                        .help("Whole minutes, 1 to 1440")
                         .onSubmit(startCustom)
                     Button("Start", action: startCustom)
                         .buttonStyle(.bordered)
@@ -348,15 +356,11 @@ struct ControlsView: View {
         return AnyShapeStyle(.primary)
     }
 
-    private var parsedCustom: Double? {
-        guard let m = Double(customMinutes.trimmingCharacters(in: .whitespaces)),
-              m > 0, m * 60 <= TimerState.maxSeconds else { return nil }
-        return m
-    }
+    private var parsedCustom: Int? { parseCustomMinutes(customMinutes) }
 
     private func startCustom() {
         guard let m = parsedCustom else { return }
-        timer.start(minutes: m)
+        timer.start(minutes: Double(m))
         customMinutes = ""
     }
 

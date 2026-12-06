@@ -60,4 +60,15 @@ assert(dialMinutes(dx: 0.5, dy: -10, previous: 58) == 60, "stops at 60, no wrap 
 assert(dialMinutes(dx: -1, dy: -10, previous: 59) == 60, "crossing 12 from 59 stays 60")
 assert(dialMinutes(dx: 1, dy: -10, previous: 2) == 1, "crossing 12 from 2 stays 1")
 
+// Custom minutes field: whole minutes 1...1440 only
+assert(parseCustomMinutes("25") == 25)
+assert(parseCustomMinutes(" 25 ") == 25)
+assert(parseCustomMinutes("1") == 1)
+assert(parseCustomMinutes("1440") == 1440)
+assert(parseCustomMinutes("0025") == 25)
+for bad in ["", " ", "0", "1441", "-5", "+5", "1.5", "0.5", ".5", "25.", "1,5", "1e2", "0x1A",
+            "abc", "5min", "inf", "nan", "\u{FF12}\u{FF15}", "99999999999999999999"] {
+    assert(parseCustomMinutes(bad) == nil, "custom \"\(bad)\" must be rejected")
+}
+
 print("All tests passed")

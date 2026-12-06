@@ -73,6 +73,15 @@ func dialMinutes(dx: Double, dy: Double, previous: Int?) -> Int {
     return min(60, max(1, m))
 }
 
+/// Custom field: whole minutes 1...1440 written with ASCII digits only.
+/// Rejects decimals ("1.5"), signs, exponents ("1e2") and hex ("0x1A"), so seconds cannot sneak in.
+func parseCustomMinutes(_ text: String) -> Int? {
+    let t = text.trimmingCharacters(in: .whitespaces)
+    guard !t.isEmpty, t.allSatisfy({ ("0"..."9").contains($0) }),
+          let m = Int(t), m >= 1, Double(m) * 60 <= TimerState.maxSeconds else { return nil }
+    return m
+}
+
 /// Menu bar text: whole minutes rounded up, seconds in the last minute.
 func shortLabel(_ remaining: TimeInterval) -> String {
     let s = Int(remaining.rounded(.up))
