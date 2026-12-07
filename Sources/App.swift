@@ -31,6 +31,9 @@ final class TimerController: ObservableObject {
         }
         RunLoop.main.add(t, forMode: .common)
 
+        // A new process has no timer running: drop a "Time's up" left from one that quit mid-timer.
+        scheduleDoneNotification()
+
         // `open -a PieTimer --args -startMinutes 25` starts a timer from Terminal or Shortcuts.
         // Read launch arguments only, so a value saved with `defaults write` cannot start one on every launch.
         let args = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
@@ -455,6 +458,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             popover.contentViewController?.view.window?.makeKey()
         }
     }
+
+    /// Quit from the menu while a timer runs: macOS would still show "Time's up" later.
+    func applicationWillTerminate(_ notification: Notification) { timer.reset() }
 
     func popoverDidClose(_ notification: Notification) {
         popoverClosedAt = Date()
