@@ -22,11 +22,13 @@ codesign --force --sign - "$APP"
 echo "Built $APP"
 
 if [ "${1:-}" = "install" ]; then
-    pkill -x PieTimer || true
-    while pgrep -x PieTimer >/dev/null; do sleep 0.2; done  # `open` fails (-600) while it is still quitting
+    # -a: Check for Updates runs this script from PieTimer, and pkill/pgrep skip their own ancestors by default.
+    pkill -a -x PieTimer || true
+    while pgrep -a -x PieTimer >/dev/null; do sleep 0.2; done
     rm -rf /Applications/PieTimer.app
     cp -R "$APP" /Applications/
-    open /Applications/PieTimer.app
+    # `open` can still fail (-600) for a moment after the old app quits.
+    for _ in 1 2 3 4 5; do open /Applications/PieTimer.app && break; sleep 1; done
     echo "Installed to /Applications"
 fi
 
