@@ -112,21 +112,25 @@ func menuBarImage(shape: DialShape, fraction: Double, color: NSColor, paused: Bo
             drawHand(center: CatGeometry.center, length: 4.2, color: color)
         }
         if shape != .cat {
-            cg.setFillColor(ink.cgColor)
+            // One layer, faded once: drawn one by one, the semi-transparent nose and mouth darken where they overlap.
+            cg.saveGState()
+            cg.setAlpha(0.75)
+            cg.beginTransparencyLayer(auxiliaryInfo: nil)
+            cg.setFillColor(NSColor.labelColor.cgColor)
+            cg.setStrokeColor(NSColor.labelColor.cgColor)
+            cg.setLineCap(.round)
             cg.addPath(CatGeometry.faceFill(sleepy: shape == .sleepyCat))
             cg.fillPath()
-            cg.setStrokeColor(ink.cgColor)
             cg.setLineWidth(CatGeometry.mouthWidth)
-            cg.setLineCap(.round)
             cg.addPath(CatGeometry.mouth)
             cg.strokePath()
-        }
-        if shape == .sleepyCat {
-            cg.setStrokeColor(ink.cgColor)
-            cg.setLineWidth(CatGeometry.sleepyEyeWidth)
-            cg.setLineCap(.round)
-            cg.addPath(CatGeometry.sleepyEyes)
-            cg.strokePath()
+            if shape == .sleepyCat {
+                cg.setLineWidth(CatGeometry.sleepyEyeWidth)
+                cg.addPath(CatGeometry.sleepyEyes)
+                cg.strokePath()
+            }
+            cg.endTransparencyLayer()
+            cg.restoreGState()
         }
         cg.setStrokeColor(ink.cgColor)
         cg.setLineWidth(CatGeometry.lineWidth)

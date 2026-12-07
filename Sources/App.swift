@@ -171,13 +171,18 @@ struct Dial: View {
                 Circle().fill(color).frame(width: 9, height: 9).offset(y: dy)
             }
             if shape == .catFace || shape == .sleepyCat {
-                UnitPath(path: CatGeometry.faceFill(sleepy: shape == .sleepyCat)).fill(.primary.opacity(0.75))
-                UnitPath(path: CatGeometry.mouth)
-                    .stroke(.primary.opacity(0.75), style: StrokeStyle(lineWidth: 2.8, lineCap: .round))
-            }
-            if shape == .sleepyCat {
-                UnitPath(path: CatGeometry.sleepyEyes)
-                    .stroke(.primary.opacity(0.75), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                // Faded as one layer, so the nose and mouth do not darken where they overlap.
+                ZStack {
+                    UnitPath(path: CatGeometry.faceFill(sleepy: shape == .sleepyCat)).fill(.primary)
+                    UnitPath(path: CatGeometry.mouth)
+                        .stroke(.primary, style: StrokeStyle(lineWidth: 2.8, lineCap: .round))
+                    if shape == .sleepyCat {
+                        UnitPath(path: CatGeometry.sleepyEyes)
+                            .stroke(.primary, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    }
+                }
+                .compositingGroup()
+                .opacity(0.75)
             }
             if shape.isCat {
                 UnitPath(path: CatGeometry.head)
