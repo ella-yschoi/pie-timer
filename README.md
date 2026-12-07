@@ -52,6 +52,16 @@ git pull
 ./build.sh install
 ```
 
+**Installed before the update button?** If right-clicking the icon does nothing, your copy is older than the settings menu and the update button. Update once by hand, in the folder you cloned:
+
+```sh
+cd pie-timer
+git pull
+./build.sh install
+```
+
+Your color, launch at login and notification permission stay. If `git pull` stops because you changed files there, run `git stash` first. If you no longer have the folder, follow [Install](#install) again. From then on, use **Check for Updates...**.
+
 ## Usage
 
 Click the icon in the menu bar to open the timer. Right-click it (or Control-click) for settings.
