@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds PieTimer.app with Command Line Tools only (no Xcode). Usage: ./build.sh [install]
+# Builds PieTimer.app with Command Line Tools only (no Xcode). Usage: ./build.sh [install | check]
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build
@@ -25,4 +25,19 @@ if [ "${1:-}" = "install" ]; then
     cp -R "$APP" /Applications/
     open /Applications/PieTimer.app
     echo "Installed to /Applications"
+fi
+
+if [ "${1:-}" = "check" ]; then
+    # UI checks (see .claude/skills/ui-check): the window never changes size, the menu bar item
+    # never changes width while running. The window check runs inside a copy of the app bundle,
+    # so notifications work without touching build/PieTimer.app's signature.
+    OUT=build/ui-check
+    rm -rf "$OUT"
+    mkdir -p "$OUT"
+    cp -R "$APP" "$OUT/"
+    swiftc -O -parse-as-library Sources/App.swift Sources/Shapes.swift Sources/TimerState.swift tools/ui-check/WindowCheck.swift \
+        -o "$OUT/PieTimer.app/Contents/MacOS/WindowCheck"
+    "$OUT/PieTimer.app/Contents/MacOS/WindowCheck" "$OUT"
+    rm -rf "$OUT/PieTimer.app"
+    swift tools/ui-check/MenuBarCheck.swift "$APP" "$OUT"
 fi

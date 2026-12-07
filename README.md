@@ -95,15 +95,18 @@ If PieTimer is already running, quit it first: macOS only passes arguments to a 
 
 ```
 Sources/TimerState.swift   timer logic (pure, tested)
+Sources/Main.swift         app entry point
 Sources/App.swift          status item, settings menu, window, drag gesture
 Sources/Shapes.swift       pie and cat drawing for the menu bar icon and the dial
 Tests/main.swift           assert-based tests, run by build.sh
 tools/make-icon.swift      regenerates AppIcon.icns
-build.sh                   test + build + optional install
+tools/ui-check/            UI checks, run by ./build.sh check
+build.sh                   test + build + optional install or check
 ```
 
 - Run tests only: `swiftc Sources/TimerState.swift Tests/main.swift -o build/tests && build/tests`
 - Regenerate the app icon: `swift tools/make-icon.swift`
+- Check the UI: `./build.sh check`. It fails if the timer window changes size in any state, or if the menu bar icon moves while a timer runs, and writes `build/ui-check/window.png` and `menubar.png` to look at. It relaunches PieTimer several times. In Claude Code, the `ui-check` skill runs it and lists what to click by hand.
 
 The app is signed ad hoc and not notarized. Building it yourself with `build.sh` runs without warnings; a prebuilt copy downloaded from elsewhere would need to be allowed once in System Settings > Privacy & Security.
 
