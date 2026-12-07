@@ -105,11 +105,6 @@ enum DialColor: String, CaseIterable {
         }
     }
 
-    /// Final-minute color; must differ from the chosen color to be noticed.
-    var warningColor: NSColor { self == .orange ? .systemRed : .systemOrange }
-
-    func tint(warning: Bool) -> NSColor { warning ? warningColor : nsColor }
-
     var name: String { self == .accent ? "System accent" : rawValue.capitalized }
 }
 
@@ -358,7 +353,7 @@ struct ControlsView: View {
         .frame(width: 260)
     }
 
-    private var tint: Color { Color(nsColor: dialColor.tint(warning: timer.isFinalMinute)) }
+    private var tint: Color { Color(nsColor: dialColor.nsColor) }
 
     private var numberStyle: AnyShapeStyle {
         if timer.isFinalMinute { return AnyShapeStyle(tint) }

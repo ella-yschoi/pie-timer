@@ -26,7 +26,7 @@ A FAIL line names the cases that differ. Find the cause before changing anything
 
 Read both and check what the numbers cannot:
 
-- `build/ui-check/window.png`: rows Pie, Cat, Cat Face, Sleepy Cat; columns idle, running 25m, paused, final minute, 90m, 24h. Expect: idle shows the resting hand (Pie, Cat) or the face, grey 0:00 and disabled buttons; paused is faded with Resume; the final minute is in the warning color; 90m and 24h are full; nothing clipped or overlapping; the sleepy eyes are two separate arcs.
+- `build/ui-check/window.png`: rows Pie, Cat, Cat Face, Sleepy Cat; columns idle, running 25m, paused, final minute, 90m, 24h. Expect: idle shows the resting hand (Pie, Cat) or the face, grey 0:00 and disabled buttons; paused is faded with Resume; the final minute countdown is in the chosen color (no red); 90m and 24h are full; nothing clipped or overlapping; the sleepy eyes are two separate arcs.
 - `build/ui-check/menubar.png`: idle, 25m, 11m, 9m, seconds, 9s, 120m. Expect: icon then text, text vertically centered, the cat face readable. If the strip is blank, Screen Recording is off: say so and rely on the widths.
 
 ## 3. Ask the user to check by hand

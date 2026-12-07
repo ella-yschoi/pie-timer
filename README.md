@@ -20,7 +20,7 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 - **Presets and custom time.** 5, 10, 15, 20, 25, 30, 45, 60 minutes, or type whole minutes from 1 to 1440 (24 hours).
 - **Drag to set.** Drag on the big dial to pick 1 to 60 minutes, like turning a timer knob.
 - **Pause, resume, reset.**
-- **Final-minute cue.** In the last 60 seconds the dial and countdown in the window switch to a warning color.
+- **Final-minute cue.** In the last 60 seconds the countdown in the window turns your chosen color.
 - **Cat shapes.** Besides the pie, the timer can be a round cat: plain, with a face, or sleepy. The time left fills the cat's head the same way.
 - **Color choice.** System accent, red, orange, green, blue or purple. Remembered between launches.
 - **Alarm and notification.** Plays a sound and shows a "Time's up" notification when time is up. macOS asks for notification permission the first time you start a timer.
