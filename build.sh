@@ -12,6 +12,9 @@ APP=build/PieTimer.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp Info.plist "$APP/Contents/"
+# For "Check for Updates...": this clone's folder and the commit being built.
+plutil -insert PieTimerSourceDir -string "$(pwd)" "$APP/Contents/Info.plist"
+plutil -insert PieTimerCommit -string "$(git rev-parse HEAD 2>/dev/null || true)" "$APP/Contents/Info.plist"
 mkdir -p "$APP/Contents/Resources"
 cp AppIcon.icns "$APP/Contents/Resources/"  # regenerate with: swift tools/make-icon.swift
 swiftc -O -parse-as-library Sources/*.swift -o "$APP/Contents/MacOS/PieTimer"
@@ -35,7 +38,7 @@ if [ "${1:-}" = "check" ]; then
     rm -rf "$OUT"
     mkdir -p "$OUT"
     cp -R "$APP" "$OUT/"
-    swiftc -O -parse-as-library Sources/App.swift Sources/Shapes.swift Sources/TimerState.swift tools/ui-check/WindowCheck.swift \
+    swiftc -O -parse-as-library $(ls Sources/*.swift | grep -v Main.swift) tools/ui-check/WindowCheck.swift \
         -o "$OUT/PieTimer.app/Contents/MacOS/WindowCheck"
     "$OUT/PieTimer.app/Contents/MacOS/WindowCheck" "$OUT"
     rm -rf "$OUT/PieTimer.app"

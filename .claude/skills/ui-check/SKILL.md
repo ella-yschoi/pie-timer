@@ -34,7 +34,8 @@ Read both and check what the numbers cannot:
 Claude cannot click. List only the items the change could affect:
 
 - Left-click the icon: the window opens under it. Click a preset, then Reset: the window stays in place.
-- Right-click (and Control-click) the icon: Color, Appearance, Launch at Login, Quit PieTimer. A new choice is checked when the menu opens again.
+- Right-click (and Control-click) the icon: Color, Appearance, Launch at Login, Check for Updates..., Quit PieTimer. A new choice is checked when the menu opens again.
+- Check for Updates...: "up to date" when nothing new on the remote; otherwise the new commit titles and Update / Later.
 - Drag on the dial (pie and cat): sets 1 to 60 minutes.
 - Custom field: Hangul and other letters cannot be typed; 0 or 2000 shows red; Start is disabled.
 - Let a 1-minute timer run out: three chimes and a "Time's up" notification.

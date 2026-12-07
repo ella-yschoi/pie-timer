@@ -509,6 +509,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let login = menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(withTitle: "Check for Updates\u{2026}", action: #selector(checkForUpdates), keyEquivalent: "").target = self
 
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit PieTimer", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -522,6 +523,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func pickShape(_ sender: NSMenuItem) {
         UserDefaults.standard.set(sender.representedObject as? String, forKey: "dialShape")
     }
+
+    @objc private func checkForUpdates() { Updater.check() }
 
     @objc private func toggleLaunchAtLogin() {
         do {
