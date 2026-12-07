@@ -32,17 +32,15 @@ enum Updater {
             alert("Couldn't check for updates", lastLines(result.output))
             return
         }
-        let changes = result.output.split(separator: "\n")
-        guard !changes.isEmpty else {
+        // Any new commit means an update; commit titles are for developers, so they are not shown.
+        guard !result.output.isEmpty else {
             alert("PieTimer is up to date", "")
             return
         }
-        var list = changes.prefix(5).map { "- \($0)" }.joined(separator: "\n")
-        if changes.count > 5 { list += "\n- and \(changes.count - 5) more" }
         NSApp.activate()
         let a = NSAlert()
-        a.messageText = "Update available"
-        a.informativeText = "\(list)\n\nPieTimer will rebuild and restart in about a minute. A running timer stops."
+        a.messageText = "A new version of PieTimer is available"
+        a.informativeText = "PieTimer will rebuild and restart in about a minute. A running timer stops."
         a.addButton(withTitle: "Update")
         a.addButton(withTitle: "Later")
         guard a.runModal() == .alertFirstButtonReturn else { return }

@@ -45,7 +45,7 @@ Run `./build.sh` without `install` to only build into `build/PieTimer.app`.
 
 ### Update
 
-Right-click the icon > **Check for Updates...**. If there are new commits, PieTimer lists them and, when you click **Update**, runs `git pull` and `./build.sh install` in the folder you cloned, then restarts. Keep that folder where it is: the app remembers its path. If the update fails (for example, you changed files in the clone), the error and a log in `~/Library/Logs/PieTimer-update.log` are shown, and you can update by hand:
+Right-click the icon > **Check for Updates...**. If a new version is available and you click **Update**, PieTimer runs `git pull` and `./build.sh install` in the folder you cloned, then restarts. Keep that folder where it is: the app remembers its path. If the update fails (for example, you changed files in the clone), the error and a log in `~/Library/Logs/PieTimer-update.log` are shown, and you can update by hand:
 
 ```sh
 git pull
