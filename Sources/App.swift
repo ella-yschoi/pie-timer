@@ -218,8 +218,15 @@ struct MinutesField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> DigitsTextField {
         let field = DigitsTextField()
-        field.placeholderString = placeholder
-        field.bezelStyle = .roundedBezel
+        // Default placeholder grey nearly vanishes on the capsule fill.
+        field.placeholderAttributedString = NSAttributedString(string: placeholder, attributes: [
+            .foregroundColor: NSColor(name: nil) { a in
+                a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .white.withAlphaComponent(0.55) : .black.withAlphaComponent(0.4)
+            }, .font: field.font ?? .systemFont(ofSize: 0)])
+        // No bezel: ControlsView draws a capsule like the buttons next to it.
+        field.isBezeled = false
+        field.drawsBackground = false
+        field.focusRingType = .none
         field.toolTip = "Whole minutes, 1 to 1440"
         field.delegate = context.coordinator
         field.target = context.coordinator
@@ -342,6 +349,9 @@ struct ControlsView: View {
                     MinutesField(text: $customMinutes, placeholder: "Custom",
                                  invalid: !customMinutes.isEmpty && parsedCustom == nil,
                                  onSubmit: startCustom)
+                        .padding(.horizontal, 10)
+                        .frame(height: 24)
+                        .background(.quaternary, in: Capsule())
                     Button("Start", action: startCustom)
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
