@@ -292,7 +292,7 @@ final class DigitsTextField: NSTextField {
 
 struct ControlsView: View {
     @ObservedObject var timer: TimerController
-    @AppStorage("dialColor") private var dialColor: DialColor = .accent
+    @AppStorage("dialColor") private var dialColor: DialColor = .orange
     @AppStorage("dialShape") private var dialShape: DialShape = .pie
     @State private var customMinutes = ""
 
@@ -410,7 +410,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }()
 
     private var color: DialColor {
-        DialColor(rawValue: UserDefaults.standard.string(forKey: "dialColor") ?? "") ?? .accent
+        DialColor(rawValue: UserDefaults.standard.string(forKey: "dialColor") ?? "") ?? .orange
     }
     private var shape: DialShape {
         DialShape(rawValue: UserDefaults.standard.string(forKey: "dialShape") ?? "") ?? .pie

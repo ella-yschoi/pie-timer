@@ -1,7 +1,8 @@
 // Regenerates AppIcon.icns ("Sweep" logo). Usage: swift tools/make-icon.swift
 import AppKit
 
-let accent = NSColor(srgbRed: 0, green: 0.478, blue: 1, alpha: 1)
+// Brand orange: NSColor.systemOrange in light mode (#FF8D28), the default timer color.
+let brand = NSColor(srgbRed: 1, green: 0.553, blue: 0.157, alpha: 1)
 
 func render(_ px: Int) -> Data {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8,
@@ -32,7 +33,7 @@ func render(_ px: Int) -> Data {
     wedge.move(to: c)
     wedge.appendArc(withCenter: c, radius: r, startAngle: 90, endAngle: 90 + 360 * 0.7, clockwise: false)
     wedge.close()
-    accent.setFill()
+    brand.setFill()
     wedge.fill()
 
     NSColor.white.setFill()
