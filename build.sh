@@ -20,6 +20,7 @@ echo "Built $APP"
 
 if [ "${1:-}" = "install" ]; then
     pkill -x PieTimer || true
+    while pgrep -x PieTimer >/dev/null; do sleep 0.2; done  # `open` fails (-600) while it is still quitting
     rm -rf /Applications/PieTimer.app
     cp -R "$APP" /Applications/
     open /Applications/PieTimer.app
