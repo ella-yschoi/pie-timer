@@ -67,7 +67,7 @@ Your color, launch at login and notification permission stay. If `git pull` stop
 Click the icon in the menu bar to open the timer. Right-click it (or Control-click) for settings.
 
 <p align="center">
-  <img src="docs/popover.png" width="306" alt="PieTimer window: dial, countdown, presets">
+  <img src="docs/popover.png" width="286" alt="PieTimer window: dial, countdown, presets">
 </p>
 
 | To do this | Do this |
@@ -92,6 +92,18 @@ Click the icon in the menu bar to open the timer. Right-click it (or Control-cli
 | <img src="docs/menubar-done.png" height="24" alt=""> | Time is up. Click **Reset** or start a new timer. |
 
 A faded pie means the timer is paused. Timers longer than 60 minutes show a full pie until less than an hour is left.
+
+### Cat shapes
+
+Right-click the icon > **Appearance** to swap the pie for a round cat. The time left fills the cat's head the same way, in the menu bar and in the window.
+
+<p align="center">
+  <img src="docs/menu.png" width="355" alt="Right-click menu: Color, Appearance (Pie, Cat, Cat Face, Sleepy Cat), Launch at Login, Check for Updates, Quit">
+</p>
+
+| Pie | Cat | Cat Face | Sleepy Cat |
+|---|---|---|---|
+| <img src="docs/menubar-running.png" height="24" alt="Pie, 25 minutes left"> | <img src="docs/menubar-cat.png" height="24" alt="Cat, 25 minutes left"> | <img src="docs/menubar-cat-face.png" height="24" alt="Cat face, 25 minutes left"> | <img src="docs/menubar-sleepy-cat.png" height="24" alt="Sleepy cat, 25 minutes left"> |
 
 ### When time is up
 
