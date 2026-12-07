@@ -74,9 +74,11 @@ enum CatGeometry {
     static let sleepyEyeWidth: CGFloat = 0.9
 }
 
+let menuBarIconSize: CGFloat = 16
+
 /// Menu bar icon: colored sector from 12 o'clock, counter-clockwise, on a 60-minute dial.
 func menuBarImage(shape: DialShape, fraction: Double, color: NSColor, paused: Bool) -> NSImage {
-    let size: CGFloat = 16
+    let size = menuBarIconSize
     let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
         let fill = color.withAlphaComponent(paused ? 0.45 : 1)
         let ink = NSColor.labelColor.withAlphaComponent(0.75)
@@ -134,6 +136,29 @@ func menuBarImage(shape: DialShape, fraction: Double, color: NSColor, paused: Bo
         return true
     }
     image.isTemplate = false  // keep the chosen color
+    return image
+}
+
+/// Icon and text as one image. The text sits in a fixed slot as wide as "88m" or "Done", with digits
+/// of equal width: the menu bar keeps an item's right edge in place, so any change in width would
+/// move the icon. Now it only moves when the text appears or disappears.
+func statusImage(icon: NSImage, text: String) -> NSImage {
+    guard !text.isEmpty else { return icon }
+    let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
+    let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
+    func width(_ s: String) -> CGFloat { ceil((s as NSString).size(withAttributes: attrs).width) }
+    let gap: CGFloat = 4
+    let textSize = (text as NSString).size(withAttributes: attrs)
+    let size = NSSize(width: icon.size.width + gap + max(width("88m"), width("Done"), width(text)),
+                      height: max(icon.size.height, ceil(textSize.height)))
+    let image = NSImage(size: size, flipped: false) { _ in
+        icon.draw(in: NSRect(x: 0, y: (size.height - icon.size.height) / 2,
+                             width: icon.size.width, height: icon.size.height))
+        (text as NSString).draw(at: NSPoint(x: icon.size.width + gap, y: (size.height - textSize.height) / 2),
+                                withAttributes: attrs)
+        return true
+    }
+    image.isTemplate = false
     return image
 }
 

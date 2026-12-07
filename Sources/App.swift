@@ -432,10 +432,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func refresh() {
         guard let button = item.button else { return }
-        button.image = menuBarImage(shape: shape, fraction: timer.fraction, color: color.nsColor,
-                                    paused: timer.state.isPaused)
-        button.title = timer.menuBarText
-        button.imagePosition = button.title.isEmpty ? .imageOnly : .imageLeading
+        let icon = menuBarImage(shape: shape, fraction: timer.fraction, color: color.nsColor,
+                                paused: timer.state.isPaused)
+        let text = timer.menuBarText
+        button.image = statusImage(icon: icon, text: text)
+        button.setAccessibilityLabel(text.isEmpty ? "PieTimer" : "PieTimer, \(text)")  // the text is in the image
     }
 
     @objc private func clicked(_ sender: NSStatusBarButton) {
@@ -464,7 +465,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// the item changes width when the text changes, and the popover would follow it sideways.
     private func showPopover(below button: NSStatusBarButton) {
         guard let window = button.window else { return }
-        let iconRect = button.cell?.imageRect(forBounds: button.bounds) ?? button.bounds
+        let image = button.cell?.imageRect(forBounds: button.bounds) ?? button.bounds
+        let iconRect = NSRect(x: image.minX, y: image.minY, width: min(menuBarIconSize, image.width), height: image.height)
         anchor.setFrame(window.convertToScreen(button.convert(iconRect, to: nil)), display: false)
         anchor.orderFrontRegardless()
         popover.show(relativeTo: anchor.contentView!.bounds, of: anchor.contentView!, preferredEdge: .minY)
