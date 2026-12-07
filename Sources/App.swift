@@ -320,6 +320,7 @@ struct ControlsView: View {
                     Text(timer.state.isPaused ? "Resume" : "Pause").frame(minWidth: 64)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(tint)
                 .disabled(timer.state.isIdle)
 
                 Button { timer.reset() } label: {
