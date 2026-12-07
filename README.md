@@ -67,7 +67,7 @@ Your color, launch at login and notification permission stay. If `git pull` stop
 Click the icon in the menu bar to open the timer. Right-click it (or Control-click) for settings.
 
 <p align="center">
-  <img src="docs/popover.png" width="286" alt="PieTimer window: dial, countdown, presets">
+  <img src="docs/popover.png" width="596" alt="PieTimer window with the pie and with the sleepy cat: dial, countdown, presets">
 </p>
 
 | To do this | Do this |
