@@ -23,7 +23,7 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 - **Final-minute cue.** In the last 60 seconds the dial and countdown in the window switch to a warning color.
 - **Cat shapes.** Besides the pie, the timer can be a round cat: plain, with a face, or sleepy. The time left fills the cat's head the same way.
 - **Color choice.** System accent, red, orange, green, blue or purple. Remembered between launches.
-- **Alarm and notification.** Plays a sound three times and shows a "Time's up" notification when time is up. macOS asks for notification permission the first time you start a timer.
+- **Alarm and notification.** Plays a sound and shows a "Time's up" notification when time is up. macOS asks for notification permission the first time you start a timer.
 - **Accurate after sleep.** Remaining time is computed from the end time, so closing the lid does not make it drift.
 - **Launch at login**, no Dock icon.
 
@@ -107,7 +107,7 @@ Right-click the icon > **Appearance** to swap the pie for a round cat. The time 
 
 ### When time is up
 
-PieTimer plays a sound three times and shows a notification, which stays in Notification Center if you were away.
+PieTimer plays a sound and shows a notification, which stays in Notification Center if you were away.
 
 <p align="center">
   <img src="docs/notification.png" width="368" alt="Notification: Time's up. Timer for 1 minute finished.">

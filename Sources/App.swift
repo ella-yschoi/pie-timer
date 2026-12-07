@@ -45,14 +45,7 @@ final class TimerController: ObservableObject {
         if state.checkFinished(now: now) { playAlarm() }
     }
 
-    private func playAlarm() {
-        // Ring three times so it is hard to miss.
-        for i in 0..<3 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 1.2) {
-                NSSound(named: "Glass")?.play()
-            }
-        }
-    }
+    private func playAlarm() { NSSound(named: "Glass")?.play() }
 
     var remaining: TimeInterval { state.remaining(at: now) }
     var fraction: Double { state.dialFraction(at: now) }

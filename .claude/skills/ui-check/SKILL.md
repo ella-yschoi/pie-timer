@@ -38,7 +38,7 @@ Claude cannot click. List only the items the change could affect:
 - Check for Updates...: "up to date" when nothing new on the remote; otherwise the new commit titles and Update / Later.
 - Drag on the dial (pie and cat): sets 1 to 60 minutes.
 - Custom field: Hangul and other letters cannot be typed; 0 or 2000 shows red; Start is disabled.
-- Let a 1-minute timer run out: three chimes and a "Time's up" notification.
+- Let a 1-minute timer run out: one chime and a "Time's up" notification.
 - Quit while a timer runs: no "Time's up" notification later.
 
 ## 4. Report
