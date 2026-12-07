@@ -281,7 +281,7 @@ final class DigitsTextField: NSTextField {
         if let keyObserver { NotificationCenter.default.removeObserver(keyObserver) }
         keyObserver = nil
         guard let window else { return }
-        // The menu bar window focuses its first text field whenever it opens; start with nothing focused.
+        // The timer window focuses its first text field whenever it opens; start with nothing focused.
         keyObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main
         ) { [weak window] _ in
@@ -312,7 +312,7 @@ struct ControlsView: View {
             }
             .padding(.top, 4)
 
-            // Always present (only disabled): showing/hiding it resizes the menu bar window and makes it jump.
+            // Always present (only disabled): showing/hiding it resizes the timer window and makes it jump.
             HStack(spacing: 8) {
                 Button {
                     timer.state.isPaused ? timer.resume() : timer.pause()

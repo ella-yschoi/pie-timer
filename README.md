@@ -130,6 +130,7 @@ Sources/TimerState.swift   timer logic (pure, tested)
 Sources/Main.swift         app entry point
 Sources/App.swift          status item, settings menu, window, drag gesture
 Sources/Shapes.swift       pie and cat drawing for the menu bar icon and the dial
+Sources/Updater.swift      Check for Updates: git pull + ./build.sh install in the clone
 Tests/main.swift           assert-based tests, run by build.sh
 tools/make-icon.swift      regenerates AppIcon.icns
 tools/ui-check/            UI checks, run by ./build.sh check
