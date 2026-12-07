@@ -139,9 +139,9 @@ func menuBarImage(shape: DialShape, fraction: Double, color: NSColor, paused: Bo
     return image
 }
 
-/// Icon and text as one image. The text sits in a fixed slot as wide as "88m" or "Done", with digits
-/// of equal width: the menu bar keeps an item's right edge in place, so any change in width would
-/// move the icon. Now it only moves when the text appears or disappears.
+/// Icon and text as one image. The text sits in a slot as wide as "88m", with digits of equal width:
+/// the menu bar keeps an item's right edge in place, so any change in width would move the icon.
+/// Now it only moves when the text appears, disappears or turns into "Done" (no slack kept for that).
 func statusImage(icon: NSImage, text: String) -> NSImage {
     guard !text.isEmpty else { return icon }
     let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
@@ -149,7 +149,7 @@ func statusImage(icon: NSImage, text: String) -> NSImage {
     func width(_ s: String) -> CGFloat { ceil((s as NSString).size(withAttributes: attrs).width) }
     let gap: CGFloat = 4
     let textSize = (text as NSString).size(withAttributes: attrs)
-    let size = NSSize(width: icon.size.width + gap + max(width("88m"), width("Done"), width(text)),
+    let size = NSSize(width: icon.size.width + gap + max(width("88m"), width(text)),
                       height: max(icon.size.height, ceil(textSize.height)))
     let image = NSImage(size: size, flipped: false) { _ in
         icon.draw(in: NSRect(x: 0, y: (size.height - icon.size.height) / 2,
