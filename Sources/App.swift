@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import ServiceManagement
 import SwiftUI
 import UserNotifications
@@ -94,9 +95,8 @@ final class TimerController: ObservableObject {
     }
 }
 
-enum DialColor: String, CaseIterable, Identifiable {
+enum DialColor: String, CaseIterable {
     case accent, red, orange, green, blue, purple
-    var id: String { rawValue }
 
     var nsColor: NSColor {
         switch self {
@@ -117,60 +117,23 @@ enum DialColor: String, CaseIterable, Identifiable {
     var name: String { self == .accent ? "System accent" : rawValue.capitalized }
 }
 
-/// Menu bar icon: colored sector from 12 o'clock, counter-clockwise, on a 60-minute dial.
-func pieImage(fraction: Double, diameter: CGFloat, color: NSColor, paused: Bool) -> NSImage {
-    let image = NSImage(size: NSSize(width: diameter, height: diameter), flipped: false) { rect in
-        let inset = rect.insetBy(dx: 1, dy: 1)
-        let center = NSPoint(x: rect.midX, y: rect.midY)
-
-        if fraction > 0 {
-            let sector = NSBezierPath()
-            sector.move(to: center)
-            sector.appendArc(withCenter: center, radius: inset.width / 2 - 1.5,
-                             startAngle: 90, endAngle: 90 + 360 * fraction, clockwise: false)
-            sector.close()
-            color.withAlphaComponent(paused ? 0.45 : 1).setFill()
-            sector.fill()
-        } else {
-            // Idle/done: a hand resting at 12, where the sector will start.
-            let s = diameter / 16
-            let hand = NSBezierPath()
-            hand.move(to: center)
-            hand.line(to: NSPoint(x: center.x, y: center.y + 5 * s))
-            hand.lineWidth = 1.6 * s
-            hand.lineCapStyle = .round
-            color.setStroke()
-            hand.stroke()
-            color.setFill()
-            NSBezierPath(ovalIn: NSRect(x: center.x - 1.4 * s, y: center.y - 1.4 * s,
-                                        width: 2.8 * s, height: 2.8 * s)).fill()
-        }
-
-        let ring = NSBezierPath(ovalIn: inset)
-        ring.lineWidth = 1.2
-        NSColor.labelColor.withAlphaComponent(0.75).setStroke()
-        ring.stroke()
-        return true
-    }
-    image.isTemplate = false  // keep the chosen color
-    return image
-}
-
 /// Popover dial sector; animatable so it sweeps smoothly between ticks.
 struct PieSlice: Shape {
     var fraction: Double
+    var center: UnitPoint = .center
+    var radiusScale: CGFloat = 1  // above 1 to overfill a clip shape
     var animatableData: Double {
         get { fraction }
         set { fraction = newValue }
     }
 
     func path(in rect: CGRect) -> Path {
-        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let c = CGPoint(x: rect.minX + rect.width * center.x, y: rect.minY + rect.height * center.y)
         var p = Path()
         guard fraction > 0 else { return p }
         p.move(to: c)
         // SwiftUI's y axis points down, so counter-clockwise on screen is clockwise: true.
-        p.addArc(center: c, radius: min(rect.width, rect.height) / 2,
+        p.addArc(center: c, radius: min(rect.width, rect.height) / 2 * radiusScale,
                  startAngle: .degrees(-90), endAngle: .degrees(-90 - 360 * fraction), clockwise: true)
         p.closeSubpath()
         return p
@@ -179,6 +142,7 @@ struct PieSlice: Shape {
 
 /// Big dial; drag on it to set 1 to 60 minutes like turning a timer knob.
 struct Dial: View {
+    let shape: DialShape
     let fraction: Double
     let color: Color
     let paused: Bool
@@ -187,28 +151,56 @@ struct Dial: View {
     @State private var dragMinutes: Int?
     private let size: CGFloat = 132
 
+    /// Sector center: the middle of the circle, or of the cat's face.
+    private var center: UnitPoint {
+        shape.isCat ? UnitPoint(x: CatGeometry.center.x / CatGeometry.box,
+                                y: 1 - CatGeometry.center.y / CatGeometry.box) : .center
+    }
+
     var body: some View {
         ZStack {
-            Circle().fill(.quaternary.opacity(0.5))
-            PieSlice(fraction: fraction)
-                .fill(color.opacity(paused ? 0.45 : 1))
-                .padding(6)
-                // Follow the pointer directly while dragging; sweep smoothly otherwise.
-                .animation(dragMinutes == nil ? .linear(duration: 1) : nil, value: fraction)
-            if fraction == 0 {
-                // Same resting hand as the menu bar icon.
-                Capsule().fill(color).frame(width: 3, height: size * 0.32)
-                    .offset(y: -size * 0.16)
-                Circle().fill(color).frame(width: 9, height: 9)
+            if shape.isCat {
+                UnitPath(path: CatGeometry.head).fill(.quaternary.opacity(0.5))
+                PieSlice(fraction: fraction, center: center, radiusScale: 1.6)
+                    .fill(color.opacity(paused ? 0.45 : 1))
+                    .clipShape(UnitPath(path: CatGeometry.head))
+                    .animation(sweep, value: fraction)
+            } else {
+                Circle().fill(.quaternary.opacity(0.5))
+                PieSlice(fraction: fraction)
+                    .fill(color.opacity(paused ? 0.45 : 1))
+                    .padding(6)
+                    .animation(sweep, value: fraction)
             }
-            Circle().strokeBorder(.tertiary, lineWidth: 1)
+            if fraction == 0 && shape.showsIdleHand {
+                // Same resting hand as the menu bar icon.
+                let dy = (center.y - 0.5) * size
+                Capsule().fill(color).frame(width: 3, height: size * 0.3)
+                    .offset(y: dy - size * 0.15)
+                Circle().fill(color).frame(width: 9, height: 9).offset(y: dy)
+            }
+            if shape == .catFace || shape == .sleepyCat {
+                UnitPath(path: CatGeometry.faceFill(sleepy: shape == .sleepyCat)).fill(.primary.opacity(0.75))
+                UnitPath(path: CatGeometry.mouth)
+                    .stroke(.primary.opacity(0.75), style: StrokeStyle(lineWidth: 2.8, lineCap: .round))
+            }
+            if shape == .sleepyCat {
+                UnitPath(path: CatGeometry.sleepyEyes)
+                    .stroke(.primary.opacity(0.75), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            }
+            if shape.isCat {
+                UnitPath(path: CatGeometry.head)
+                    .stroke(.tertiary, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            } else {
+                Circle().strokeBorder(.tertiary, lineWidth: 1)
+            }
         }
         .frame(width: size, height: size)
-        .contentShape(Circle())
+        .contentShape(shape.isCat ? AnyShape(UnitPath(path: CatGeometry.head)) : AnyShape(Circle()))
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { g in
-                    let m = dialMinutes(dx: g.location.x - size / 2, dy: g.location.y - size / 2,
+                    let m = dialMinutes(dx: g.location.x - size * center.x, dy: g.location.y - size * center.y,
                                         previous: dragMinutes)
                     if m != dragMinutes {
                         dragMinutes = m
@@ -220,28 +212,9 @@ struct Dial: View {
         .help("Drag to set minutes")
         .accessibilityHidden(true)  // presets and the custom field cover this for VoiceOver
     }
-}
 
-struct ColorPickerRow: View {
-    @Binding var selection: DialColor
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(DialColor.allCases) { c in
-                Button { selection = c } label: {
-                    Circle()
-                        .fill(Color(nsColor: c.nsColor))
-                        .frame(width: 14, height: 14)
-                        .padding(3)
-                        .overlay(Circle().strokeBorder(.secondary, lineWidth: selection == c ? 1.5 : 0))
-                }
-                .buttonStyle(.plain)
-                .help(c.name)
-                .accessibilityLabel(c.name)
-                .accessibilityAddTraits(selection == c ? .isSelected : [])
-            }
-        }
-    }
+    /// Follow the pointer directly while dragging; sweep smoothly otherwise.
+    private var sweep: Animation? { dragMinutes == nil ? .linear(duration: 1) : nil }
 }
 
 /// Custom minutes field. AppKit instead of SwiftUI's TextField because it needs three things SwiftUI
@@ -317,15 +290,15 @@ final class DigitsTextField: NSTextField {
 struct ControlsView: View {
     @ObservedObject var timer: TimerController
     @AppStorage("dialColor") private var dialColor: DialColor = .accent
+    @AppStorage("dialShape") private var dialShape: DialShape = .pie
     @State private var customMinutes = ""
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     private let presets: [Double] = [5, 10, 15, 20, 25, 30, 45, 60]
 
     var body: some View {
         VStack(spacing: 18) {
             VStack(spacing: 10) {
-                Dial(fraction: timer.fraction, color: tint, paused: timer.state.isPaused) { m in
+                Dial(shape: dialShape, fraction: timer.fraction, color: tint, paused: timer.state.isPaused) { m in
                     timer.start(minutes: Double(m))
                 }
                 Text(timer.state.finished ? "Done" : clock(timer.remaining))
@@ -384,28 +357,6 @@ struct ControlsView: View {
                         .disabled(parsedCustom == nil)
                 }
             }
-
-            HStack {
-                Text("Color")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                ColorPickerRow(selection: $dialColor)
-            }
-
-            Divider()
-
-            HStack {
-                Toggle("Launch at login", isOn: $launchAtLogin)
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .onChange(of: launchAtLogin) { _, on in setLaunchAtLogin(on) }
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
-            }
-            .font(.callout)
         }
         .padding(16)
         .frame(width: 260)
@@ -427,36 +378,161 @@ struct ControlsView: View {
         customMinutes = ""
     }
 
-    private func setLaunchAtLogin(_ on: Bool) {
-        do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            NSLog("PieTimer: launch-at-login change failed: \(error)")
-            launchAtLogin = SMAppService.mainApp.status == .enabled
-        }
-    }
-
     private func clock(_ t: TimeInterval) -> String {
         let s = Int(t.rounded(.up))
         return String(format: "%d:%02d", s / 60, s % 60)
     }
 }
 
+/// Status item: left click opens the timer, right click (or Control-click) opens the settings menu.
+/// AppKit instead of SwiftUI's MenuBarExtra, which cannot tell the two clicks apart.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+    private let timer = TimerController()
+    private let popover = NSPopover()
+    private var item: NSStatusItem!
+    private var updates: AnyCancellable?
+    private var popoverClosedAt = Date.distantPast
+    private let anchor: NSPanel = {
+        let p = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        p.isOpaque = false
+        p.backgroundColor = .clear
+        p.hasShadow = false
+        p.ignoresMouseEvents = true
+        p.level = .statusBar
+        return p
+    }()
+
+    private var color: DialColor {
+        DialColor(rawValue: UserDefaults.standard.string(forKey: "dialColor") ?? "") ?? .accent
+    }
+    private var shape: DialShape {
+        DialShape(rawValue: UserDefaults.standard.string(forKey: "dialShape") ?? "") ?? .pie
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.button?.target = self
+        item.button?.action = #selector(clicked)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+
+        let host = NSHostingController(rootView: ControlsView(timer: timer))
+        host.sizingOptions = .preferredContentSize
+        popover.contentViewController = host
+        popover.behavior = .transient
+        popover.delegate = self
+
+        // Redraw on every tick and whenever a setting (color, shape) changes.
+        updates = timer.objectWillChange.map { _ in () }
+            .merge(with: NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).map { _ in () })
+            .receive(on: RunLoop.main)
+            .sink { [weak self] in MainActor.assumeIsolated { self?.refresh() } }
+        refresh()
+    }
+
+    private func refresh() {
+        guard let button = item.button else { return }
+        button.image = menuBarImage(shape: shape, fraction: timer.fraction, color: color.nsColor,
+                                    paused: timer.state.isPaused)
+        button.title = timer.menuBarText
+        button.imagePosition = button.title.isEmpty ? .imageOnly : .imageLeading
+    }
+
+    @objc private func clicked(_ sender: NSStatusBarButton) {
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            popover.performClose(nil)
+            item.menu = settingsMenu()
+            sender.performClick(nil)  // shows item.menu under the icon
+            item.menu = nil           // so the next left click opens the timer again
+        } else if popover.isShown {
+            popover.performClose(nil)
+        } else if Date().timeIntervalSince(popoverClosedAt) > 0.3 {
+            // A click on the icon first closes the transient popover; don't reopen it on the same click.
+            NSApp.activate()
+            showPopover(below: sender)
+            popover.contentViewController?.view.window?.makeKey()
+        }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        popoverClosedAt = Date()
+        anchor.orderOut(nil)
+    }
+
+    /// Anchors the popover to an invisible window over the icon instead of the status item itself:
+    /// the item changes width when the text changes, and the popover would follow it sideways.
+    private func showPopover(below button: NSStatusBarButton) {
+        guard let window = button.window else { return }
+        let iconRect = button.cell?.imageRect(forBounds: button.bounds) ?? button.bounds
+        anchor.setFrame(window.convertToScreen(button.convert(iconRect, to: nil)), display: false)
+        anchor.orderFrontRegardless()
+        popover.show(relativeTo: anchor.contentView!.bounds, of: anchor.contentView!, preferredEdge: .minY)
+    }
+
+    private func settingsMenu() -> NSMenu {
+        let menu = NSMenu()
+
+        let colors = NSMenu()
+        for c in DialColor.allCases {
+            let i = colors.addItem(withTitle: c.name, action: #selector(pickColor), keyEquivalent: "")
+            i.target = self
+            i.representedObject = c.rawValue
+            i.state = c == color ? .on : .off
+            i.image = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { r in
+                c.nsColor.setFill()
+                NSBezierPath(ovalIn: r.insetBy(dx: 1, dy: 1)).fill()
+                return true
+            }
+        }
+        menu.addItem(withTitle: "Color", action: nil, keyEquivalent: "").submenu = colors
+
+        let shapes = NSMenu()
+        for s in DialShape.allCases {
+            let i = shapes.addItem(withTitle: s.name, action: #selector(pickShape), keyEquivalent: "")
+            i.target = self
+            i.representedObject = s.rawValue
+            i.state = s == shape ? .on : .off
+            i.image = menuBarImage(shape: s, fraction: 25.0 / 60, color: color.nsColor, paused: false)
+        }
+        menu.addItem(withTitle: "Appearance", action: nil, keyEquivalent: "").submenu = shapes
+
+        menu.addItem(.separator())
+        let login = menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        login.target = self
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit PieTimer", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        return menu
+    }
+
+    @objc private func pickColor(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(sender.representedObject as? String, forKey: "dialColor")
+    }
+
+    @objc private func pickShape(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(sender.representedObject as? String, forKey: "dialShape")
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        do {
+            if SMAppService.mainApp.status == .enabled {
+                try SMAppService.mainApp.unregister()
+            } else {
+                try SMAppService.mainApp.register()
+            }
+        } catch {
+            NSLog("PieTimer: launch-at-login change failed: \(error)")
+        }
+    }
+}
+
 @main
 struct PieTimerApp: App {
-    @StateObject private var timer = TimerController()
-    @AppStorage("dialColor") private var dialColor: DialColor = .accent
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            ControlsView(timer: timer)
-        } label: {
-            // Image + Text: macOS shows both side by side in the status item.
-            Image(nsImage: pieImage(fraction: timer.fraction, diameter: 16,
-                                    color: dialColor.nsColor,
-                                    paused: timer.state.isPaused))
-            Text(timer.menuBarText)
-        }
-        .menuBarExtraStyle(.window)
+        Settings { EmptyView() }  // no windows of its own; everything lives in the status item
     }
 }

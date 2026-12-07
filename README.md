@@ -21,6 +21,7 @@ See how much time is left at a glance: a colored pie that shrinks on a 60-minute
 - **Drag to set.** Drag on the big dial to pick 1 to 60 minutes, like turning a timer knob.
 - **Pause, resume, reset.**
 - **Final-minute cue.** In the last 60 seconds the dial and countdown in the window switch to a warning color.
+- **Cat shapes.** Besides the pie, the timer can be a round cat: plain, with a face, or sleepy. The time left fills the cat's head the same way.
 - **Color choice.** System accent, red, orange, green, blue or purple. Remembered between launches.
 - **Alarm and notification.** Plays a sound three times and shows a "Time's up" notification when time is up. macOS asks for notification permission the first time you start a timer.
 - **Accurate after sleep.** Remaining time is computed from the end time, so closing the lid does not make it drift.
@@ -44,10 +45,10 @@ Run `./build.sh` without `install` to only build into `build/PieTimer.app`.
 
 ## Usage
 
-Click the pie in the menu bar to open the timer.
+Click the icon in the menu bar to open the timer. Right-click it (or Control-click) for settings.
 
 <p align="center">
-  <img src="docs/popover.png" width="306" alt="PieTimer window: dial, countdown, presets, color choice">
+  <img src="docs/popover.png" width="306" alt="PieTimer window: dial, countdown, presets">
 </p>
 
 | To do this | Do this |
@@ -56,9 +57,10 @@ Click the pie in the menu bar to open the timer.
 | Set time by hand | Drag on the dial. Counter-clockwise from 12 o'clock: 9 o'clock = 15 min, 6 o'clock = 30 min |
 | Pause / resume | **Pause**, then **Resume** |
 | Stop | **Reset** |
-| Change color | Click a dot next to **Color** |
-| Start with your Mac | Turn on **Launch at login** |
-| Quit | **Quit** (there is no Dock icon) |
+| Change color | Right-click the icon > **Color** |
+| Change shape (pie or cat) | Right-click the icon > **Appearance** |
+| Start with your Mac | Right-click the icon > **Launch at Login** |
+| Quit | Right-click the icon > **Quit PieTimer** (there is no Dock icon) |
 
 ### What the menu bar shows
 
@@ -93,7 +95,8 @@ If PieTimer is already running, quit it first: macOS only passes arguments to a 
 
 ```
 Sources/TimerState.swift   timer logic (pure, tested)
-Sources/App.swift          menu bar icon, window, colors, drag gesture
+Sources/App.swift          status item, settings menu, window, drag gesture
+Sources/Shapes.swift       pie and cat drawing for the menu bar icon and the dial
 Tests/main.swift           assert-based tests, run by build.sh
 tools/make-icon.swift      regenerates AppIcon.icns
 build.sh                   test + build + optional install
